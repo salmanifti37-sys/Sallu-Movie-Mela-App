@@ -1,5 +1,7 @@
 package com.sallumoviemela
 
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.SearchResponse
@@ -10,9 +12,7 @@ import com.lagradost.cloudstream3.newMovieSearchResponse
 import com.lagradost.cloudstream3.newTvSeriesLoadResponse
 import com.lagradost.cloudstream3.newTvSeriesSearchResponse
 import com.lagradost.cloudstream3.utils.ExtractorLink
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
+import java.net.URLEncoder
 
 /**
  * Sallu Movie Mela metadata catalog.
@@ -34,20 +34,19 @@ class SalluCatalog : MainAPI() {
     private val functionUrl =
         "https://qpuwijmxxxiofedbgrih.supabase.co/functions/v1/tmdb-public-search"
     private val publicKey = "sb_publishable_Xpu9kwQTdZyJL0CRIJCPzQ_ycERNb6A"
+    private val mapper = ObjectMapper()
 
-    private suspend fun request(body: JSONObject): JSONObject {
-        val requestBody = body.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
-        val response = app.post(
-            functionUrl,
-            requestBody = requestBody,
+    private suspend fun request(params: String): JsonNode {
+        val response = app.get(
+            "$functionUrl?$params",
             headers = mapOf(
                 "apikey" to publicKey,
                 "Accept" to "application/json"
             )
         )
-        val result = JSONObject(response.text)
-        if (result.optBoolean("success", false).not()) {
-            throw IllegalStateException(result.optString("error", "Catalog request failed"))
+        val result = mapper.readTree(response.text)
+        if (!result.path("success").asBoolean(false)) {
+            throw IllegalStateException(result.path("error").asText("Catalog request failed"))
         }
         return result
     }
@@ -55,23 +54,26 @@ class SalluCatalog : MainAPI() {
     private fun poster(path: String?): String? =
         path?.takeIf { it.startsWith("/") }?.let { "https://image.tmdb.org/t/p/w500$it" }
 
+    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
+
     override suspend fun search(query: String): List<SearchResponse> {
-        if (query.trim().length < 2) return emptyList()
-        val result = request(JSONObject().put("action", "search").put("query", query.trim()))
-        val items = result.optJSONArray("results") ?: return emptyList()
+        val cleanQuery = query.trim()
+        if (cleanQuery.length < 2) return emptyList()
+        val result = request("action=search&query=${encode(cleanQuery)}")
+        val items = result.path("results")
+        if (!items.isArray) return emptyList()
         val output = ArrayList<SearchResponse>()
 
-        for (i in 0 until items.length()) {
-            val item = items.optJSONObject(i) ?: continue
-            val id = item.optInt("id", 0)
-            val media = item.optString("media_type", "")
-            val title = item.optString("title", "").ifBlank { item.optString("name", "") }
+        for (item in items) {
+            val id = item.path("id").asInt(0)
+            val media = item.path("media_type").asText("")
+            val title = item.path("title").asText("").ifBlank { item.path("name").asText("") }
             if (id <= 0 || title.isBlank() || media !in listOf("movie", "tv")) continue
 
-            val release = item.optString("release_date", "")
+            val release = item.path("release_date").asText("")
             val year = release.take(4).toIntOrNull()
             val url = "$media/$id"
-            val image = poster(item.optString("poster_path").takeIf { it != "null" && it.isNotBlank() })
+            val image = poster(item.path("poster_path").asText("").takeIf { it.isNotBlank() })
 
             if (media == "movie") {
                 output.add(newMovieSearchResponse(title, url, TvType.Movie, fix = false) {
@@ -97,22 +99,15 @@ class SalluCatalog : MainAPI() {
         val id = parts[1].toIntOrNull() ?: return null
         if (media !in listOf("movie", "tv") || id <= 0) return null
 
-        val result = request(
-            JSONObject()
-                .put("action", "details")
-                .put("media_type", media)
-                .put("id", id)
-        )
-
-        val title = result.optString("title", "Untitled")
-        val release = result.optString("release_date", "")
+        val result = request("action=details&media_type=$media&id=$id")
+        val title = result.path("title").asText("Untitled")
+        val release = result.path("release_date").asText("")
         val year = release.take(4).toIntOrNull()
-        val posterUrl = poster(result.optString("poster_path").takeIf { it != "null" && it.isNotBlank() })
-        val backdropUrl = poster(result.optString("backdrop_path").takeIf { it != "null" && it.isNotBlank() })
-        val overview = result.optString("overview", "")
-        val genresArray = result.optJSONArray("genres")
-        val genres = if (genresArray == null) emptyList() else
-            (0 until genresArray.length()).mapNotNull { genresArray.optString(it).takeIf(String::isNotBlank) }
+        val posterUrl = poster(result.path("poster_path").asText("").takeIf { it.isNotBlank() })
+        val backdropUrl = poster(result.path("backdrop_path").asText("").takeIf { it.isNotBlank() })
+        val overview = result.path("overview").asText("")
+        val genresNode = result.path("genres")
+        val genres = if (genresNode.isArray) genresNode.map { it.asText() }.filter { it.isNotBlank() } else emptyList()
 
         return if (media == "movie") {
             newMovieLoadResponse(title, url, TvType.Movie, dataUrl = url) {
