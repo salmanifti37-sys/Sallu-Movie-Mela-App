@@ -2,26 +2,30 @@
 
 A CloudStream-based Android project for discovering movies, anime, and series.
 
-## Project goals
-- Use TMDB for title metadata, posters, and descriptions (metadata only).
-- Organize supported, authorized watch sources through a repository.
-- Show a Watch action when a valid supported watch source is available.
-- Show a Download action only when the source explicitly supports lawful downloads.
-- Keep app branding and repository identity as Sallu Movie Mela.
+## Current features
+- TMDB-powered title search through a Supabase Edge Function.
+- Movie and TV title details, release year, description, genres, posters, and backdrops.
+- Adult titles are filtered from search results and adult-marked details are rejected.
+- Bangladesh watch-provider metadata is available from the backend endpoint; provider metadata is not a playable stream.
+- The plugin does not extract, host, or download video files.
+
+## Add the repository to CloudStream
+
+Use this repository manifest URL in CloudStream's repository manager:
+
+`https://raw.githubusercontent.com/salmanifti37-sys/Sallu-Movie-Mela-App/builds/repo.json`
+
+The published repository index is:
+
+`https://raw.githubusercontent.com/salmanifti37-sys/Sallu-Movie-Mela-App/builds/plugins.json`
 
 ## Important
-TMDB provides metadata; it does not provide movie files or streaming/download rights. This project is intended for official, licensed, public-domain, or user-owned media sources only.
+TMDB provides metadata; it does not provide movie files or streaming/download rights. Watch-provider data identifies services and availability only. Actual playback or downloads must come from official, licensed, public-domain, or user-owned sources that explicitly permit them. This plugin currently has no playback or download links.
 
 ## Build status
-- CloudStream plugin scaffold builds successfully in GitHub Actions.
-- Published repository manifest: `https://raw.githubusercontent.com/salmanifti37-sys/Sallu-Movie-Mela-App/builds/repo.json`
-- Current plugin is a starter catalog only. Search metadata, title details, watch links, and downloads are not connected yet.
+- GitHub Actions build succeeded for commit `dc422ec699901c94117be36af8580e6b7d7239ce`.
+- Plugin source is in `main`; the installable repository files are published on the `builds` branch.
+- Plugin version 2 is being prepared in the current build.
 
 ## Third-party repository reference
-- Phisher CloudStream Extensions: https://github.com/phisher98/cloudstream-extensions-phisher
-- This is an external third-party project, not owned or maintained by Sallu Movie Mela. It is documented here as a reference only; its extensions are not bundled into this repository. Check each extension's source, permissions, and content rights before using it.
-
-## Planned next steps
-1. Connect TMDB metadata through a protected backend (do not expose API secrets in the plugin).
-2. Add title details and search.
-3. Add Watch and Download actions only for verified, authorized sources.
+The project does not bundle third-party extensions. Any external extension should be reviewed independently for its source, permissions, and content rights.
