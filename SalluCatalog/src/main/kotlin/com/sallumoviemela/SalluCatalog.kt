@@ -1,5 +1,6 @@
 package com.sallumoviemela
 
+import com.lagradost.cloudstream3.ErrorLoadingException
 import com.lagradost.cloudstream3.LoadResponse
 import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.SearchResponse
@@ -30,7 +31,9 @@ class SalluCatalog : MainAPI() {
         return emptyList()
     }
 
-    override suspend fun load(url: String): LoadResponse? = null
+    override suspend fun load(url: String): LoadResponse {
+        throw ErrorLoadingException("Sallu Movie Mela metadata service is not connected yet.")
+    }
 
     override suspend fun loadLinks(
         data: String,
