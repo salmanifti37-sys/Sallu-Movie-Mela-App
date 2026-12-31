@@ -1,8 +1,8 @@
 {
   "name": "Sallu Movie Mela",
-  "description": "Sallu Movie Mela official plugin repository",
+  "description": "Official Sallu Movie Mela CloudStream plugin repository",
   "manifestVersion": 1,
   "pluginLists": [
-    "https://raw.githubusercontent.com/salmanifti37-sys/Sallu-Movie-Mela-App/main/plugins.json"
+    "https://raw.githubusercontent.com/salmanifti37-sys/Sallu-Movie-Mela-App/builds/plugins.json"
   ]
 }
