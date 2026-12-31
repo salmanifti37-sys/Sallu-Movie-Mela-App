@@ -8,16 +8,21 @@ on:
       - "SalluCatalog/**"
       - "*.gradle.kts"
       - "gradle.properties"
+      - "repo.json"
       - ".github/workflows/build.yml"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: sallu-plugin-build
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -26,19 +31,28 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build plugin
-        run: gradle :SalluCatalog:make
+      - name: Build plugin and repository index
+        run: gradle make makePluginsJson
 
-      - name: Upload build output
-        uses: actions/upload-artifact@v4
+      - name: Prepare repository files
+        run: |
+          mkdir -p dist
+          cp repo.json dist/repo.json
+          cp build/plugins.json dist/plugins.json
+          find . -type f -name "*.cs3" -exec cp {} dist/ \;
+
+      - name: Publish CloudStream repository
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          name: sallu-movie-mela-plugin
-          path: |
-            **/build/*.cs3
-            **/build/outputs/**
-          if-no-files-found: warn
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: builds
+          publish_dir: ./dist
+          force_orphan: true
