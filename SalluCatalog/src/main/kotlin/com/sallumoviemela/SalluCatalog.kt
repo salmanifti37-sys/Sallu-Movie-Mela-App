@@ -11,7 +11,7 @@ import com.lagradost.cloudstream3.newMovieLoadResponse
 import com.lagradost.cloudstream3.newMovieSearchResponse
 import com.lagradost.cloudstream3.newTvSeriesLoadResponse
 import com.lagradost.cloudstream3.newTvSeriesSearchResponse
-import com.lagradost.cloudstream3.utils.ExtractorLink
+import com.lagradost.cloudstream3.utils.*
 import java.net.URLEncoder
 
 /**
@@ -46,7 +46,7 @@ class SalluCatalog : MainAPI() {
         )
         val result = mapper.readTree(response.text)
         if (!result.path("success").asBoolean(false)) {
-            throw IllegalStateException(result.path("error").asText("Catalog request failed"))
+            throw com.lagradost.cloudstream3.ErrorLoadingException(result.path("error").asText("Catalog request failed"))
         }
         return result
     }
