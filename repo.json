@@ -1,0 +1,8 @@
+{
+  "name": "Sallu Movie Mela",
+  "description": "Sallu Movie Mela official plugin repository",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/salmanifti37-sys/Sallu-Movie-Mela-App/main/plugins.json"
+  ]
+}
