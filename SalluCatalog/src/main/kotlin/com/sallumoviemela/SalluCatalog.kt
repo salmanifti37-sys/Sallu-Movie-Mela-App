@@ -106,7 +106,33 @@ class SalluCatalog : MainAPI() {
         val year = release.take(4).toIntOrNull()
         val posterUrl = poster(result.path("poster_path").asText("").takeIf { it.isNotBlank() })
         val backdropUrl = poster(result.path("backdrop_path").asText("").takeIf { it.isNotBlank() })
-        val overview = result.path("overview").asText("")
+        val overviewBase = result.path("overview").asText("")
+        val providerInfo = try {
+            request("action=watch-providers&media_type=$media&id=$id&region=BD")
+        } catch (_: Exception) {
+            null
+        }
+        val providerGroups = listOf("flatrate", "free", "ads", "rent", "buy")
+        val providerNames = providerGroups.flatMap { group ->
+            val entries = providerInfo?.path("providers")?.path(group)
+            if (entries != null && entries.isArray) {
+                entries.map { it.path("provider_name").asText("") }
+            } else {
+                emptyList()
+            }
+        }.filter { it.isNotBlank() }.distinct()
+        val providerLink = providerInfo?.path("link")?.asText("")?.takeIf { it.startsWith("https://") }
+        val overview = buildString {
+            append(overviewBase)
+            if (providerNames.isNotEmpty()) {
+                append("\\n\\nBangladesh availability (provider listing only): ")
+                append(providerNames.joinToString(", "))
+            }
+            if (providerLink != null) {
+                append("\\nCheck official availability: ")
+                append(providerLink)
+            }
+        }
         val genresNode = result.path("genres")
         val genres = if (genresNode.isArray) genresNode.map { it.asText() }.filter { it.isNotBlank() } else emptyList()
 
