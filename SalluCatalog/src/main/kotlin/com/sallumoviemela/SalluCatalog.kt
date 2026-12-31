@@ -125,11 +125,11 @@ class SalluCatalog : MainAPI() {
         val overview = buildString {
             append(overviewBase)
             if (providerNames.isNotEmpty()) {
-                append("\\n\\nBangladesh availability (provider listing only): ")
+                append("\n\nBangladesh availability (provider listing only): ")
                 append(providerNames.joinToString(", "))
             }
             if (providerLink != null) {
-                append("\\nCheck official availability: ")
+                append("\nCheck official availability: ")
                 append(providerLink)
             }
         }
