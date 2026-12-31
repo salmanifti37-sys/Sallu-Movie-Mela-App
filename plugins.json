@@ -1,0 +1,23 @@
+[
+    {
+        "fileHash": "sha256-a4d6dbb0eaaaf0abe1685ef5354d04bbd0edb463b9ddad233a081d23deae5de2",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/salmanifti37-sys/Sallu-Movie-Mela-App",
+        "fileSize": 12911,
+        "status": 3,
+        "authors": [
+            "Sallu Movie Mela"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime",
+            "AnimeMovie"
+        ],
+        "version": 2,
+        "internalName": "SalluCatalog",
+        "description": "Sallu Movie Mela catalog with TMDB search, posters, and title details. Watch-provider metadata only; playback requires authorized sources.",
+        "url": "https://raw.githubusercontent.com/salmanifti37-sys/Sallu-Movie-Mela-App/builds/SalluCatalog.cs3",
+        "name": "SalluCatalog"
+    }
+]
